@@ -1,0 +1,15 @@
+# PostgreSQL 16 that builds the whole warehouse on first start.
+# Put the 9 Olist CSVs in ./data/raw before running `docker compose up -d`.
+services:
+  db:
+    image: postgres:16
+    container_name: olist_dw
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: olist
+    ports:
+      - "55433:5432"
+    volumes:
+      - ./sql:/docker-entrypoint-initdb.d:ro
+      - ./data/raw:/data:ro

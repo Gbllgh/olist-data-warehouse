@@ -1,0 +1,46 @@
+name: build-and-test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  sql:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: olist
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: olist
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate synthetic fixture data
+        run: |
+          pip install pandas numpy
+          python tests/make_fixture.py data/raw
+
+      - name: Build and run data quality tests
+        run: |
+          psql -v ON_ERROR_STOP=1 -v datadir="$PWD/data/raw" -f "$PWD/build_warehouse.sql" | tee build.log
+          if grep -q "FAIL" build.log; then echo "::error::a data quality test failed"; exit 1; fi
+          test "$(grep -c '| PASS' build.log)" -eq 10
