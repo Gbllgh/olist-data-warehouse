@@ -129,12 +129,15 @@ Without Docker: see the comment at the top of `build_warehouse.sql`.
 
 ## 📁 Structure
 ```
+├── .github/workflows/build-and-test.yml   # CI: Postgres service + full build on synthetic data
 ├── sql/
 │   ├── 01_raw_tables.sql   02_load.sql   03_staging.sql
-│   ├── 04_dw.sql           05_marts.sql  06_tests.sql
+│   └── 04_dw.sql           05_marts.sql  06_tests.sql
 ├── src/make_charts.py      # README charts from the marts
+├── tests/make_fixture.py   # synthetic copy of the 9 Olist CSVs (used by CI)
+├── images/                 # charts used in this README
 ├── build_warehouse.sql     # runs everything locally
-├── docker-compose.yml
+├── docker-compose.yml      # PostgreSQL 16 on port 55433
 └── data/raw/               # Kaggle CSVs (not versioned)
 ```
 
